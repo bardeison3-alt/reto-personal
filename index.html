@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Mi Plan 90 - Modo Estricto</title>
-  <style>
+  <script type="text/javascript" src="https://gc.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=rY-BsljQNqeEV7DkP_frL1QX17bsKw_Lpi8sjZPE4BQ95otSp48DGDFs-b_W1tJfiVzpLfpCOfU9B3CZ8yJVNTYNusu9-_gaDrV_EXZHUnWp-Y1xsD7uUxociC4j1qMI-hZa2v6ztTF0MWHXCaY-917F-ldsMUWof1I58wVGku32X9NedUjJuaLiwgLWWdGWZiS17XP2p10r2Kz-qGaQFuHR4_fkooIOhgYNrPkReZ6dGuRCP7s9ncEslAoR_BKhJ3pFcwkYLc5q-YAnvPh94DYi1HW56xAFULLdAXWmZxqc6PpGuk-P_USrYWyTuvh6bwnLc6kZ2Px25_e4_pN7mw" charset="UTF-8"></script><style>
     :root {
       --bg: #0b1220;
       --card: #151e32;
@@ -128,7 +128,7 @@
     .mission-time { font-size: 0.76rem; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
     .mission-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 4px; }
     .mission-card.done .mission-title { text-decoration: line-through; color: var(--muted); }
-    .mission-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .mission-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
 
     .btn-lock-mission {
       background: rgba(239, 68, 68, 0.14);
@@ -211,6 +211,21 @@
 
     .status-msg { font-size: 0.8rem; color: var(--warning); margin-top: 8px; text-align: center; }
 
+    .syllabus-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .syllabus-item.current {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .syllabus-day { font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -229,7 +244,7 @@
       color: var(--muted);
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 10px;
       cursor: pointer;
     }
@@ -341,7 +356,7 @@
       <button class="btn-icon" id="prevDay">&lsaquo;</button>
       <div style="text-align:center;">
         <div style="font-weight:700;" id="dayTitle">Día 1 de 90</div>
-        <div style="font-size:0.78rem; color:var(--muted);">Disciplina y Constancia</div>
+        <div style="font-size:0.78rem; color:var(--muted);" id="daySubtitle">Clase 1 de Matemáticas</div>
       </div>
       <button class="btn-icon" id="nextDay">&rsaquo;</button>
     </div>
@@ -360,7 +375,14 @@
     <div id="missionsContainer"></div>
   </section>
 
-  <!-- VISTA 2: ALERTAS Y MODO ESTRICTO -->
+  <!-- VISTA 2: TEMARIO (90 CLASES DE MATEMÁTICAS) -->
+  <section id="view-temario" class="view">
+    <div class="section-title">Temario secuencial de Matemáticas (90 Clases)</div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Toca cualquier clase para saltar directamente a ese día.</p>
+    <div id="syllabusContainer"></div>
+  </section>
+
+  <!-- VISTA 3: ALERTAS Y MODO ESTRICTO -->
   <section id="view-alertas" class="view">
     <div class="section-title">Modo Estricto y Alertas</div>
     <div class="alert-panel">
@@ -389,6 +411,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-view="view-hoy">Hoy</button>
+    <button class="nav-btn" data-view="view-temario">Temario</button>
     <button class="nav-btn" data-view="view-alertas">Alertas</button>
   </nav>
 
@@ -404,15 +427,98 @@
   </div>
 
   <script>
-    const MATH_TOPICS = [
-      "Aritmética y fracciones: resuelve 3 ejercicios.",
-      "Porcentajes y reglas de tres: resuelve 3 problemas reales.",
-      "Potencias y raíces: repasa las leyes y haz 3 ejercicios.",
-      "Álgebra básica: despeja 'x' en 3 ecuaciones lineales.",
-      "Factorización básica: resuelve 2 ejercicios paso a paso.",
-      "Lógica proposicional: arma 1 tabla de verdad completa.",
-      "Repaso semanal: corrige 2 ejercicios que te costaron."
-    ];
+    const MATH_CLASSES_90 = [
+  "Clase 1 — Números enteros y signos: Repasa la ley de los signos (+, -) en suma y resta. Resuelve 4 operaciones combinadas con paréntesis.",
+  "Clase 2 — Multiplicación y división de enteros: Repasa la ley de signos en producto/cociente. Resuelve 4 ejercicios combinados.",
+  "Clase 3 — Jerarquía de operaciones (PEMDAS): Repasa el orden (paréntesis, potencias, mult/div, suma/resta). Resuelve 3 expresiones largas.",
+  "Clase 4 — Múltiplos, divisores y criterios: Estudia criterios de divisibilidad del 2, 3, 5 y 10. Clasifica 6 números distintos.",
+  "Clase 5 — Números primos y descomposición: Descompón 4 números (ej. 60, 84, 120, 150) en sus factores primos.",
+  "Clase 6 — MCM (Mínimo Común Múltiplo): Repasa cómo hallar el MCM. Resuelve 2 problemas de coincidencia de tiempos.",
+  "Clase 7 — MCD (Máximo Común Divisor): Repasa cómo hallar el MCD. Resuelve 2 problemas de reparto en partes iguales.",
+  "Clase 8 — Fracciones equivalentes y simplificación: Aprende a simplificar hasta fracción irreducible. Simplifica 5 fracciones.",
+  "Clase 9 — Suma y resta de fracciones: Practica con igual y distinto denominador (usando MCM). Resuelve 4 operaciones.",
+  "Clase 10 — Multiplicación y división de fracciones: Repasa producto directo y en cruz/inverso. Resuelve 4 ejercicios.",
+  "Clase 11 — Decimales y conversión: Convierte 3 fracciones a decimal y 3 decimales exactos a fracción.",
+  "Clase 12 — Razones y proporciones: Lee sobre qué es una razón y una proporción. Resuelve 3 ejercicios identificando la razón.",
+  "Clase 13 — Regla de tres simple directa: Estudia cuándo dos magnitudes son directamente proporcionales. Resuelve 3 problemas.",
+  "Clase 14 — Regla de tres simple inversa: Diferencia magnitudes inversas (ej. obreros vs. tiempo). Resuelve 3 problemas.",
+  "Clase 15 — Porcentajes básicos: Aprende a calcular el 10%, 15%, 20% y 35% de un número. Resuelve 3 casos de descuentos.",
+  "Clase 16 — Aumentos y descuentos porcentuales: Calcula precios finales tras un IVA o un descuento doble. Resuelve 3 ejercicios.",
+  "Clase 17 — Potenciación (concepto y base negativa): Repasa base, exponente y potencia. Resuelve 5 potencias incluyendo bases negativas.",
+  "Clase 18 — Leyes de los exponentes (parte 1): Producto y cociente de potencias de igual base. Simplifica 4 expresiones.",
+  "Clase 19 — Leyes de los exponentes (parte 2): Potencia de una potencia y exponente cero/negativo. Simplifica 4 expresiones.",
+  "Clase 20 — Radicación básica: Concepto de raíz cuadrada y cúbica exacta. Calcula 5 raíces y simplifica 2 raíces.",
+  "Clase 21 — Notación científica: Convierte 3 números muy grandes y 3 muy pequeños a notación científica.",
+  "Clase 22 — Promedio (Media), Mediana y Moda: Calcula las 3 medidas para dos conjuntos de 7 datos cada uno.",
+  "Clase 23 — Perímetro y área (básicos): Repasa fórmulas de cuadrado, rectángulo y triángulo. Resuelve 3 problemas.",
+  "Clase 24 — Área del círculo y circunferencia: Repasa π·r² y 2·π·r. Resuelve 3 ejercicios prácticos.",
+  "Clase 25 — Volumen de sólidos básicos: Cubo, prisma rectangular y cilindro. Calcula 2 volúmenes reales.",
+  "Clase 26 — Teorema de Pitágoras: Repasa a² + b² = c². Halla la hipotenusa en 2 casos y un cateto en 1 caso.",
+  "Clase 27 — Conversión de unidades (longitud y masa): Convierte metros a km/cm y kg a gramos/libras. Haz 4 conversiones.",
+  "Clase 28 — Conversión de unidades (tiempo y datos): Convierte horas a seg y GB a MB/KB. Haz 4 conversiones.",
+  "Clase 29 — Repaso Fase 1 (Diagnóstico): Resuelve 1 ejercicio de fracciones, 1 de regla de tres, 1 de porcentajes y 1 de exponentes.",
+  "Clase 30 — Evaluación Fase 1: Revisa tus apuntes del mes y corrige los 2 temas que más te hayan costado.",
+  "Clase 31 — Lenguaje algebraico: Traduce 5 frases cotidianas a expresiones algebraicas (ej. 'el doble de un número menos tres').",
+  "Clase 32 — Términos semejantes: Identifica coeficiente, literal y grado. Reduce 4 expresiones algebraicas.",
+  "Clase 33 — Suma y resta de polinomios: Agrupa términos semejantes con signos. Resuelve 3 ejercicios.",
+  "Clase 34 — Multiplicación de monomios y polinomios: Aplica la propiedad distributiva. Resuelve 3 ejercicios.",
+  "Clase 35 — Ecuaciones lineales (nivel 1): Despeja 'x' en 4 ecuaciones simples (suma/resta/mult/div).",
+  "Clase 36 — Ecuaciones lineales (nivel 2): Resuelve 3 ecuaciones con 'x' en ambos lados y paréntesis.",
+  "Clase 37 — Ecuaciones lineales (nivel 3): Resuelve 2 ecuaciones con fracciones algebraicas simples.",
+  "Clase 38 — Problemas con ecuaciones lineales: Plantea y resuelve 2 problemas de edades o dinero usando 'x'.",
+  "Clase 39 — Desigualdades (inecuaciones): Repasa <, >, ≤, ≥ y la regla al multiplicar por negativo. Resuelve 3.",
+  "Clase 40 — Productos notables (binomio al cuadrado): Aprende (a ± b)² = a² ± 2ab + b². Desarrolla 3 ejercicios.",
+  "Clase 41 — Productos notables (suma por diferencia): Aprende (a+b)(a-b) = a² - b². Desarrolla 3 ejercicios.",
+  "Clase 42 — Factorización: Factor común: Extrae el factor común en 4 expresiones algebraicas.",
+  "Clase 43 — Factorización: Diferencia de cuadrados: Factoriza 4 expresiones del tipo a² - b².",
+  "Clase 44 — Factorización: Trinomio x² + bx + c: Factoriza 3 trinomios paso a paso.",
+  "Clase 45 — Factorización: Trinomio cuadrado perfecto: Identifica y factoriza 3 trinomios.",
+  "Clase 46 — Sistemas de ecuaciones (Sustitución): Resuelve 2 sistemas 2x2 usando el método de sustitución.",
+  "Clase 47 — Sistemas de ecuaciones (Igualación): Resuelve 2 sistemas 2x2 usando el método de igualación.",
+  "Clase 48 — Sistemas de ecuaciones (Reducción): Resuelve 2 sistemas 2x2 eliminando una variable.",
+  "Clase 49 — Ecuación cuadrática (por factorización): Resuelve 2 ecuaciones de segundo grado factorizando.",
+  "Clase 50 — Fórmula general cuadrática: Aprende x = (-b ± √(b²-4ac))/2a y resuelve 2 ejercicios.",
+  "Clase 51 — Plano cartesiano: Ubica 6 puntos y calcula la distancia entre 2 pares de puntos.",
+  "Clase 52 — Función lineal (y = mx + b): Identifica pendiente (m) e intercepto (b) y grafica 2 rectas.",
+  "Clase 53 — Pendiente de una recta: Calcula la pendiente dados 2 puntos en 3 ejercicios distintos.",
+  "Clase 54 — Función cuadrática (parábola): Identifica el vértice y concavidad de 2 funciones.",
+  "Clase 55 — Proposiciones lógicas y conectores: Estudia negación (¬), conjunción (∧) y disyunción (∨). Da 2 ejemplos de cada una.",
+  "Clase 56 — Condicional y bicondicional: Estudia (→) y (↔) en lógica proposicional. Arma 2 ejemplos reales.",
+  "Clase 57 — Tablas de verdad: Construye 2 tablas de verdad completas con 2 variables (p, q).",
+  "Clase 58 — Teoría de conjuntos: Repasa unión, intersección y diferencia. Dibuja 2 diagramas de Venn.",
+  "Clase 59 — Repaso Fase 2: Resuelve 1 ecuación lineal, 1 factorización, 1 sistema 2x2 y 1 tabla de verdad.",
+  "Clase 60 — Evaluación Fase 2: Corrige errores y anota las 5 fórmulas que más usaste este mes.",
+  "Clase 61 — Leyes de los logaritmos (concepto): Entiende que log_b(a) = c equivale a b^c = a. Calcula 4 logaritmos.",
+  "Clase 62 — Propiedades de logaritmos: Suma/producto y resta/cociente. Simplifica 3 expresiones.",
+  "Clase 63 — Sucesiones aritméticas: Halla el término general y el término #10 de 2 sucesiones.",
+  "Clase 64 — Sucesiones geométricas: Identifica la razón común (r) y calcula 3 términos siguientes en 2 ejemplos.",
+  "Clase 65 — Probabilidad básica: Aplica P(A) = casos favorables / casos totales en 3 ejercicios (dados/monedas).",
+  "Clase 66 — Probabilidad compuesta: Eventos independientes (regla de la multiplicación). Resuelve 2 ejercicios.",
+  "Clase 67 — Principio de conteo (multiplicativo): Calcula cuántas combinaciones de ropa o contraseñas se pueden formar (3 casos).",
+  "Clase 68 — Permutaciones básicas: Entiende n! (factorial) y ordenamiento. Resuelve 2 ejercicios.",
+  "Clase 69 — Combinaciones básicas: Diferencia permutación (importa orden) vs combinación (no importa). Haz 2 ejercicios.",
+  "Clase 70 — Trigonometría: Razones básicas: Repasa Seno, Coseno y Tangente (SOH-CAH-TOA) en 1 triángulo rectángulo.",
+  "Clase 71 — Ángulos notables: Repasa valores de 30°, 45° y 60° y úsalos en 2 ejercicios.",
+  "Clase 72 — Vectores en el plano: Suma y resta 2 pares de vectores por componentes (x, y).",
+  "Clase 73 — Matrices: Suma y resta: Define una matriz 2x2 y resuelve 2 sumas y 1 resta.",
+  "Clase 74 — Matrices: Multiplicación por escalar y 2x2: Resuelve 2 productos matriciales simples.",
+  "Clase 75 — Determinante de una matriz 2x2: Calcula ad - bc en 3 matrices diferentes.",
+  "Clase 76 — Aritmética modular (reloj): Entiende el módulo (residuo %). Resuelve 4 ejercicios (muy útil en programación).",
+  "Clase 77 — Sistemas numéricos: Binario a Decimal: Convierte 4 números binarios de 8 bits a decimal.",
+  "Clase 78 — Sistemas numéricos: Decimal a Binario: Convierte 4 números decimales (ej. 25, 42, 100, 192) a binario.",
+  "Clase 79 — Hexadecimal básico: Entiende dígitos 0-9 y A-F. Convierte 3 valores simples.",
+  "Clase 80 — Compuertas lógicas (AND, OR, NOT, XOR): Relaciona lógica con circuitos. Haz la tabla de verdad de XOR.",
+  "Clase 81 — Leyes de De Morgan: Aprende ¬(A ∧ B) ≡ ¬A ∨ ¬B. Verifica 1 ejemplo con tabla de verdad.",
+  "Clase 82 — Notación Big-O (concepto intuitivo): Entiende la diferencia entre O(1), O(n) y O(n²) con ejemplos.",
+  "Clase 83 — Grafos (concepto básico): Define nodo, arista y grado. Dibuja 1 grafo de 5 nodos y cuenta sus grados.",
+  "Clase 84 — Concepto de límite (intuitivo): Evalúa 3 funciones acercándote a un punto por izquierda y derecha.",
+  "Clase 85 — Concepto de derivada (razón de cambio): Aprende la regla de la potencia d/dx(x^n) = n·x^(n-1). Deriva 4 funciones.",
+  "Clase 86 — Interpretación de gráficas estadísticas: Analiza un gráfico de barras y uno circular con datos reales.",
+  "Clase 87 — Matemática financiera (Interés simple): Aplica I = C·r·t en 2 ejercicios de ahorro o préstamo.",
+  "Clase 88 — Matemática financiera (Interés compuesto): Calcula el monto final de una inversión a 3 años.",
+  "Clase 89 — Repaso General 90 días: Elige tus 3 temas favoritos de todo el plan y haz 1 ejercicio de cada uno.",
+  "Clase 90 — Cierre y Siguiente Nivel: Evalúa tu avance desde la Clase 1 hasta hoy. ¡Felicidades por completar el ciclo!"
+];
 
     const WORKOUTS = [
       "Fuerza Superior: 3 rondas de flexiones y fondos en silla (8-12 reps).",
@@ -424,18 +530,23 @@
       "Descanso Activo: Camina 15-20 minutos a paso firme al aire libre."
     ];
 
-    const SPIRITUAL_PRINCIPLES = [
-      "Lee 1 capítulo de Proverbios y anota 1 frase para aplicar hoy.",
-      "Practica la gratitud: escribe 3 cosas reales que hiciste bien hoy.",
-      "Autocontrol: identifica 1 momento de impulso y respira 60 segundos antes de actuar.",
-      "Servicio: haz un gesto amable por alguien en casa sin esperar nada a cambio.",
-      "Honestidad: revisa tu día sin excusas; qué puedes mejorar mañana.",
-      "Paz mental: pasa 10 minutos en silencio total, sin celular ni música.",
-      "Propósito: recuerda por qué quieres ser un hombre más disciplinado."
-    ];
+    function getSpiritualTask(day) {
+      const provCh = ((day - 1) % 31) + 1;
+      const tasks = [
+        `Lee Proverbios ${provCh} y anota 1 frase para aplicar hoy.`,
+        `Lee Proverbios ${provCh} y escribe 3 cosas concretas por las que estás agradecido hoy.`,
+        `Lee Proverbios ${provCh}. Identifica 1 momento de impulso y respira 60 segundos antes de actuar.`,
+        `Lee Proverbios ${provCh}. Haz un gesto amable por alguien en casa sin esperar nada a cambio.`,
+        `Lee Proverbios ${provCh}. Revisa tu día con honestidad: anota 1 error y cómo lo evitarás mañana.`,
+        `Lee Proverbios ${provCh}. Pasa 10 minutos en silencio total, sin celular ni música.`,
+        `Lee Proverbios ${provCh}. Recuerda por qué quieres ser un hombre más disciplinado y anótalo.`
+      ];
+      return tasks[(day - 1) % 7];
+    }
 
     function getMissionsForDay(day) {
       const idx = (day - 1) % 7;
+      const mathLesson = MATH_CLASSES_90[day - 1] || MATH_CLASSES_90[0];
       return [
         {
           id: "m1",
@@ -447,8 +558,8 @@
         {
           id: "m2",
           time: "Bloque Fuerte • 25 min",
-          title: "Objetivo 1: Matemáticas (meta corta)",
-          desc: MATH_TOPICS[idx] + " No estudies de más: termina el bloque y celebra.",
+          title: "Objetivo 1: Matemáticas (Clase del día)",
+          desc: mathLesson,
           lockSeconds: 120
         },
         {
@@ -462,7 +573,7 @@
           id: "m4",
           time: "Tarde/Noche • 15 min",
           title: "Objetivo 3: Principios y carácter",
-          desc: SPIRITUAL_PRINCIPLES[idx],
+          desc: getSpiritualTask(day),
           lockSeconds: 90
         },
         {
@@ -586,10 +697,30 @@
       }
     });
 
+    function renderSyllabus() {
+      const container = document.getElementById("syllabusContainer");
+      container.innerHTML = "";
+      MATH_CLASSES_90.forEach((lesson, i) => {
+        const dayNum = i + 1;
+        const item = document.createElement("div");
+        item.className = "syllabus-item" + (dayNum === state.day ? " current" : "");
+        item.innerHTML = `<div class="syllabus-day">Día ${dayNum}</div><div>${lesson}</div>`;
+        item.onclick = () => {
+          state.day = dayNum;
+          save();
+          render();
+          document.querySelector('[data-view="view-hoy"]').click();
+        };
+        container.appendChild(item);
+      });
+    }
+
     function render() {
-      const phase = state.day <= 30 ? "Fase 1: Base" : state.day <= 60 ? "Fase 2: Intensidad" : "Fase 3: Consolidar";
+      const phase = state.day <= 30 ? "Fase 1: Base" : state.day <= 60 ? "Fase 2: Álgebra" : "Fase 3: Consolidar";
       document.getElementById("phaseBadge").textContent = phase;
       document.getElementById("dayTitle").textContent = `Día ${state.day} de 90`;
+      const shortTitle = (MATH_CLASSES_90[state.day - 1] || "").split(":")[0];
+      document.getElementById("daySubtitle").textContent = shortTitle;
       document.getElementById("strictToggle").checked = !!state.strictMode;
 
       const missions = getMissionsForDay(state.day);
@@ -644,6 +775,8 @@
       document.getElementById("alarmFocus").value = state.alarms.focus;
       document.getElementById("alarmWorkout").value = state.alarms.workout;
       document.getElementById("alarmNight").value = state.alarms.night;
+
+      renderSyllabus();
     }
 
     document.getElementById("btnEmergencyLock").onclick = () => {
@@ -694,7 +827,7 @@
 
       const alarmMap = [
         { time: state.alarms.morning, title: "Arranque sin celular", desc: "Toma agua, tiende tu cama y define 1 prioridad.", sec: 60 },
-        { time: state.alarms.focus, title: "Bloque de Matemáticas", desc: "Hora de tu reto diario de 25 min.", sec: 120 },
+        { time: state.alarms.focus, title: "Bloque de Matemáticas", desc: MATH_CLASSES_90[state.day - 1], sec: 120 },
         { time: state.alarms.workout, title: "Hora de Ejercicio", desc: "15 minutos de movimiento ahora mismo.", sec: 120 },
         { time: state.alarms.night, title: "Cierre y desconexión", desc: "Deja el celular lejos de la cama.", sec: 60 }
       ];
@@ -754,7 +887,7 @@
         "VERSION:2.0",
         "PRODID:-//Mi Plan 90//ES",
         makeEvent(state.alarms.morning, "Mi Plan 90: Arranque sin celular", "Define tu prioridad del día y toma agua."),
-        makeEvent(state.alarms.focus, "Mi Plan 90: Bloque de Matemáticas", "25 minutos enfocados."),
+        makeEvent(state.alarms.focus, "Mi Plan 90: Bloque de Matemáticas", "25 minutos enfocados en tu clase del día."),
         makeEvent(state.alarms.workout, "Mi Plan 90: Ejercicio Físico", "15 minutos de rutina diaria."),
         makeEvent(state.alarms.night, "Mi Plan 90: Cierre del día", "Deja el celular lejos de la cama."),
         "END:VCALENDAR"
